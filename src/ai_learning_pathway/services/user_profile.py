@@ -55,16 +55,6 @@ def add_new_skill(
         raise ValueError("Only new skills can be added.")
     return profile
 
-def add_new_skill(
-        profile: UserProfile,
-        skill_check_result: SkillCheckResult
-    ) -> UserProfile:
-    
-    if skill_check_result.status == SkillCheckStatus.NEW:
-        profile.skills.append(skill_check_result.proposed_skill)
-    else:
-        raise ValueError("Only new skills can be added.")
-    return profile
 
 def generate_conflict_message(skill_check_result) -> str:
     #Verify that the status is CONFLICT, if not raise an error
