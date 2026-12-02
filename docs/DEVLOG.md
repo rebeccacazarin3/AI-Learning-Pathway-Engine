@@ -7,8 +7,8 @@ Proposed Phases
 Phase 0 - Occupational Data Pipeline Structuring ← completed
 Phase 1 — Data Discovery & Validation          ← completed
 Phase 2 — Backend Architecture & Data Models   ← completed
-Phase 3 — Occupation Profiling Engine          ← in progress
-Phase 4 — User Skill Modeling
+Phase 3 — Occupation Profiling Engine          ← completed
+Phase 4 — User Skill Modeling                  ← in progress
 Phase 5 — Gap Analysis Engine
 Phase 6 — Recommendation / Prioritization Logic
 Phase 7 — API / Application Layer

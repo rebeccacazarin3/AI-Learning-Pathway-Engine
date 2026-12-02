@@ -8,6 +8,12 @@ def handle_skill_submission(submitted_skill: str) -> dict:
         return {
             "status": "NOT_FOUND",
             "skill": None, 
-            "message": "We could not find {submitted_skill} in the catalog. Please check the spelling of {submitted_skill}."
+            "message": f"We could not find {submitted_skill} in the catalog. Please check the spelling of {submitted_skill}."
         }
-        
+
+    else:
+        return {
+            "status": "FOUND",
+            "skill": skill,
+            "message": None
+        }
