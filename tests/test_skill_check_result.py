@@ -1,10 +1,11 @@
+
+import pytest
+
 from ai_learning_pathway.models.skill_check_result import SkillCheckResult
 from ai_learning_pathway.models.user_skill import UserSkill
 from ai_learning_pathway.models.proficiency import ProficiencyLevel
 from ai_learning_pathway.models.skill_check_status import SkillCheckStatus
 from ai_learning_pathway.services.user_profile import generate_conflict_message
-import pytest
-
 
 def test_skill_check_result_new():
     proposed_skill = UserSkill(
@@ -84,18 +85,14 @@ def test_generate_conflict_message():
         source="Self-assessment"
     )
 
-    #Use SkillCheckResult to isolate the fuction that is being tested.
     result_message_check = SkillCheckResult(
         status=SkillCheckStatus.CONFLICT,
         proposed_skill=proposed_skill,
         existing_skill=existing_profile
     )
 
-    # Call generate_conflict_message() and pass the SkillCheckResult object.
-    # Store the returned message in the message variable.
     message = generate_conflict_message(result_message_check)
 
-    # Verify that the message contains the skill name and both proficiency levels.
     assert "SKL-001" in message
     assert "Beginner" in message
     assert "Intermediate" in message

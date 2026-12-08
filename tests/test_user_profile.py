@@ -1,5 +1,5 @@
 import pytest
-from ai_learning_pathway.models import skill
+
 from ai_learning_pathway.models.review_status import ReviewStatus
 from ai_learning_pathway.services.user_profile import classify_skill_submission, create_skill_review, add_new_skill, resolve_skill_review
 from ai_learning_pathway.models.user_profile_model import UserProfile
@@ -10,7 +10,7 @@ from ai_learning_pathway.models.skill_review import SkillReview
 
 def test_classify_skill_submission_new():
     profile_new = UserProfile()
-    skill= UserSkill(
+    skill = UserSkill(
         skill_id="SKL-001",
         proficiency=ProficiencyLevel.BEGINNER,
         source="Self-assessment"

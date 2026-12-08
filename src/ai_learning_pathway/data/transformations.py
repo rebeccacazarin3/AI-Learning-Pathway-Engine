@@ -65,6 +65,11 @@ def transform_essential_skills(essential_skills):
         A transformed DataFrame with rank and level.
     """
 
+    if essential_skills.empty:
+        raise ValueError(
+            "The essential skills DataFrame is empty."
+        )
+    
     importance = essential_skills[
         essential_skills["Scale Name"] == "Importance"
     ]
@@ -99,7 +104,7 @@ def transform_essential_skills(essential_skills):
 
     merged["Rank"] = range(1, len(merged) + 1)
 
-    return merged[["Element Name", "Rank", "Level"]]
+    return merged[["Rank", "Element Name", "Importance", "Level"]]
 
 def transform_tasks(tasks):
     """
