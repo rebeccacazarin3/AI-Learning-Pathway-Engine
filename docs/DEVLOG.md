@@ -592,3 +592,22 @@ Reorganize the application into a structured Python package while preserving exi
 
 ### Outcome
 The project now has a structured, installable Python package. Existing functionality remains intact, and all 25 tests pass following the reorganization.
+
+# Test Folder Update
+## 26-12-08 - Test Folder Files Update
+
+### Test Folder Standardization
+Standardize all existing test suite using native pytest conventions to improve consistency, readability, and maintainability.
+
+### Work Completed
+- Reviewed all 10 test files in the tests/ directory.
+- Converted script-style tests into discoverable test_* functions.
+- Replaced standalone assertions and top-level execution with structured pytest tests.
+- Standardized exception handling using pytest.raises().
+- Removed unnecessary print statements from test execution.
+- Preserved existing test coverage while leaving files that already followed the conventions intact.
+
+### Testing and Validation
+- Executed the complete test suite using pytest.
+- Confirmed that all 10 test modules were standardized.
+- Result: All 50 tests passed.
