@@ -1,7 +1,7 @@
 import pytest
 
 from ai_learning_pathway.models.review_status import ReviewStatus
-from ai_learning_pathway.services.user_profile import classify_skill_submission, create_skill_review, add_new_skill, resolve_skill_review
+from ai_learning_pathway.services.user_profile import classify_skill_submission, create_skill_review, add_new_skill, resolve_skill_review, generate_user_skill
 from ai_learning_pathway.models.user_profile_model import UserProfile
 from ai_learning_pathway.models.user_skill import UserSkill
 from ai_learning_pathway.models.proficiency import ProficiencyLevel
@@ -354,3 +354,85 @@ def test_resolve_skill_review_rejects_invalid_decision():
         #assert that the skill proficiency has not changed
         assert user_profile.skills[0].proficiency == ProficiencyLevel.BEGINNER
         assert  skill_review.review_status == ReviewStatus.PENDING
+
+def test_generate_user_skill():
+    canonical_skill = {
+        "skill_id": "SKL-0001"
+    }
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+    result = generate_user_skill(canonical_skill, proficiency, source)
+
+    assert result.skill_id == "SKL-0001"
+    assert result.proficiency == ProficiencyLevel.BEGINNER
+    assert result.source == "user_submission"
+
+def test_generate_user_skill_invalid_proficiency():
+    canonical_skill = {
+        "skill_id": "SKL-0001"
+    }
+    proficiency = "InvalidProficiency"
+    source = "user_submission"
+
+    with pytest.raises(ValueError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_user_skill_invalid_source():
+    canonical_skill = {
+        "skill_id": "SKL-0001"
+    }
+    proficiency = ProficiencyLevel.BEGINNER
+    source = 12345
+
+    with pytest.raises(ValueError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_user_skill_empty_source():
+    canonical_skill = {
+        "skill_id": "SKL-0001"
+    }
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "   "  # Empty string with spaces
+
+    with pytest.raises(ValueError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_canonical_skill_is_dictionary():
+    canonical_skill = ["SKL-0001"]  
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+
+    with pytest.raises(TypeError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_canonical_skill_missing_skill_id():
+    canonical_skill = {"name": "Python"}  
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+
+    with pytest.raises(KeyError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_user_skill_empty_skill_id():
+    canonical_skill = {"skill_id": ""}  # Empty ID
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+
+    with pytest.raises(ValueError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_user_skill_whitespace_skill_id():
+    canonical_skill = {"skill_id": "   "}  # Whitespace ID
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+
+    with pytest.raises(ValueError):
+        generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_user_skill_invalid_skill_id_type():
+    canonical_skill = {"skill_id": 12345}  # Non-string ID
+    proficiency = ProficiencyLevel.BEGINNER
+    source = "user_submission"
+
+    with pytest.raises(TypeError):
+        generate_user_skill(canonical_skill, proficiency, source)

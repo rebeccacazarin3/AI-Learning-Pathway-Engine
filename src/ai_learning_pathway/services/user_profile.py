@@ -4,7 +4,7 @@ from ai_learning_pathway.models.user_profile_model import UserProfile
 from ai_learning_pathway.models.skill_check_status import SkillCheckStatus
 from ai_learning_pathway.models.skill_review import SkillReview
 from ai_learning_pathway.models.review_status import ReviewStatus
-
+from ai_learning_pathway.models.proficiency import ProficiencyLevel
 
 def classify_skill_submission(profile : UserProfile, proposed_skill : UserSkill) -> SkillCheckResult:
     for existing_skill in profile.skills:
@@ -91,3 +91,30 @@ def resolve_skill_review(profile, skill_review, decision):
     skill_review.review_status = decision
 
     return profile
+
+def generate_user_skill(canonical_skill: dict, proficiency: ProficiencyLevel, source: str) -> UserSkill:
+    if not isinstance(proficiency, ProficiencyLevel):
+        raise ValueError("Proficiency must be an instance of ProficiencyLevel.")
+
+    if not isinstance(source, str) or not source.strip():
+        raise ValueError("Source must be a string.")
+
+    if not isinstance(canonical_skill, dict):
+        raise TypeError("Canonical skill must be a dictionary.")
+
+    if "skill_id" not in canonical_skill:
+        raise KeyError("Canonical skill dictionary must contain 'skill_id'.")
+
+    if not isinstance(canonical_skill["skill_id"], str):
+        raise TypeError("Skill ID must be a string.")
+
+    if not canonical_skill["skill_id"].strip():
+        raise ValueError("Skill ID must be a non-empty string.")
+
+    result = UserSkill(
+        skill_id=canonical_skill["skill_id"],
+        proficiency=proficiency,
+        source=source
+    )
+
+    return result
