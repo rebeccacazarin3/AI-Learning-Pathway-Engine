@@ -1017,7 +1017,7 @@ technologies.
 
 ## 10.3 Current Development Phase
 **Phase 4 — User Skill Modeling**
-<text color="success" weight="medium" inline>In progress</text>
+<text color=blue weight="medium" inline>In progress</text>
 
 Develop the functionality required to represent and maintain a user's existing skills and proficiency levels.
 
