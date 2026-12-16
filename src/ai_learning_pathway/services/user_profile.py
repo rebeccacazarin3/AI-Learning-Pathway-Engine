@@ -56,14 +56,14 @@ def add_new_skill(
     return profile
 
 
-def generate_conflict_message(skill_check_result) -> str:
+def generate_conflict_message(skill_check_result: SkillCheckResult, skill_name: str) -> str:
     #Verify that the status is CONFLICT, if not raise an error
     if skill_check_result.status != SkillCheckStatus.CONFLICT:
         raise ValueError("A conflict message can only be created for a conflict.")
-    
-    #Retrive the skill name and the both proficiency levels from the SkillCheckResult
-    
-    skill_name = skill_check_result.existing_skill.skill_id
+
+    if not isinstance(skill_name, str) or not skill_name.strip():
+        raise ValueError("Skill name must be a non-empty string.")
+
     existing_proficiency = skill_check_result.existing_skill.proficiency.value
     proposed_proficiency = skill_check_result.proposed_skill.proficiency.value
 
@@ -73,6 +73,7 @@ def generate_conflict_message(skill_check_result) -> str:
         f"but your new submission indicates {proposed_proficiency}. "
         "Please review this discrepancy before updating your profile."
     )
+
     return message
 
 def resolve_skill_review(profile, skill_review, decision):

@@ -1,7 +1,7 @@
 import pytest
 
 from ai_learning_pathway.models.review_status import ReviewStatus
-from ai_learning_pathway.services.user_profile import classify_skill_submission, create_skill_review, add_new_skill, resolve_skill_review, generate_user_skill
+from ai_learning_pathway.services.user_profile import classify_skill_submission, create_skill_review, add_new_skill, resolve_skill_review, generate_user_skill, generate_conflict_message
 from ai_learning_pathway.models.user_profile_model import UserProfile
 from ai_learning_pathway.models.user_skill import UserSkill
 from ai_learning_pathway.models.proficiency import ProficiencyLevel
@@ -436,3 +436,27 @@ def test_generate_user_skill_invalid_skill_id_type():
 
     with pytest.raises(TypeError):
         generate_user_skill(canonical_skill, proficiency, source)
+
+def test_generate_conflict_message():
+    existing_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.BEGINNER,
+        source="Self-assessment"
+    )
+    proposed_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.INTERMEDIATE,
+        source="Self-assessment"
+    )
+
+    skill_check_result = classify_skill_submission(UserProfile(skills=[existing_skill]), proposed_skill)
+    
+    message = generate_conflict_message(skill_check_result, "Python")
+    
+    expected_message = (
+        "You already have Python recorded as Beginner, "
+        "but your new submission indicates Intermediate. "
+        "Please review this discrepancy before updating your profile."
+    )
+    
+    assert message == expected_message
