@@ -460,3 +460,54 @@ def test_generate_conflict_message():
     )
     
     assert message == expected_message
+
+def test_generate_conflict_message_must_have_conflict_status():
+    existing_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.BEGINNER,
+        source="Self-assessment"
+    )
+    proposed_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.BEGINNER,
+        source="Self-assessment"
+    )
+
+    skill_check_result = classify_skill_submission(UserProfile(skills=[existing_skill]), proposed_skill)
+    
+    with pytest.raises(ValueError):
+        generate_conflict_message(skill_check_result, "Python")  # this should raise an error because the status is not CONFLICT
+
+def test_generate_conflict_message_not_empty_string():
+    existing_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.BEGINNER,
+        source="Self-assessment"
+    )
+    proposed_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.INTERMEDIATE,
+        source="Self-assessment"
+    )
+
+    skill_check_result = classify_skill_submission(UserProfile(skills=[existing_skill]), proposed_skill)
+    
+    with pytest.raises(ValueError):
+        generate_conflict_message(skill_check_result, "   ")  # empty string with spaces
+
+def test_generate_conflict_message_not_string():
+    existing_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.BEGINNER,
+        source="Self-assessment"
+    )
+    proposed_skill = UserSkill(
+        skill_id="SKL-001",
+        proficiency=ProficiencyLevel.INTERMEDIATE,
+        source="Self-assessment"
+    )
+
+    skill_check_result = classify_skill_submission(UserProfile(skills=[existing_skill]), proposed_skill)
+    
+    with pytest.raises(ValueError):
+        generate_conflict_message(skill_check_result, 12345)  # non-string input

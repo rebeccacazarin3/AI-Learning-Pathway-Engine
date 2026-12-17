@@ -91,9 +91,9 @@ def test_generate_conflict_message():
         existing_skill=existing_profile
     )
 
-    message = generate_conflict_message(result_message_check)
+    message = generate_conflict_message(result_message_check, skill_name="Python")
 
-    assert "SKL-001" in message
+    assert "Python" in message
     assert "Beginner" in message
     assert "Intermediate" in message
 
@@ -110,7 +110,7 @@ def test_generate_conflict_message_rejects_new_skill():
     )
 
     with pytest.raises(ValueError):
-        generate_conflict_message(new_skill)
+        generate_conflict_message(new_skill, "Python")
 
 def test_generate_conflict_message_rejects_duplicate_skill():
     duplicate_skill = UserSkill(
@@ -124,5 +124,5 @@ def test_generate_conflict_message_rejects_duplicate_skill():
     )
 
     with pytest.raises(ValueError):
-        generate_conflict_message(result_duplicate)
+        generate_conflict_message(result_duplicate, "Python")
 
