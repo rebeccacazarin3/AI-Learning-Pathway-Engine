@@ -337,7 +337,7 @@ This keeps retrieval, profile assembly, transformation, and testing responsibili
 
 Phase 3 — Software Skills Transformation 
 **Focus:** O*NET software skills data retrieval, transformation, and validation  
-**Status:** In progress
+**Status:** Complete
 
 ### Accomplished
 
@@ -438,6 +438,7 @@ All tests passed.
 
 **Date:** November 18, 2026  
 **Milestone:** Separation of Canonical Skills and User Skills
+**Status:** Complete
 
 ## 1. Objective
 
@@ -611,3 +612,109 @@ Standardize all existing test suite using native pytest conventions to improve c
 - Executed the complete test suite using pytest.
 - Confirmed that all 10 test modules were standardized.
 - Result: All 50 tests passed.
+
+## Phase 4 — User Skill Modeling: Skill Submission Orchestration
+
+**Date:** December 29, 2026  
+**Status:** In Progress
+
+### Overview
+
+Continued development of the user skill-submission workflow by implementing and beginning to test `handle_skill_submission()` in `skill_submission_service.py`.
+
+The purpose of this service is to coordinate the process of checking a submitted skill against the canonical skill registry, comparing it with the user's existing profile, and determining the appropriate response.
+
+This establishes a separation between identifying a skill, requesting user confirmation, and modifying the user's profile.
+
+### Development Progress
+
+**1. Skill Submission Status Model**
+
+Created `SkillSubmissionStatus` to represent the overall outcome of a skill-submission request.
+
+Defined the following statuses:
+
+- `NOT_FOUND` — The submitted skill could not be found in the canonical registry.
+- `CONFIRMATION_REQUIRED` — The skill exists in the registry but is not currently in the user's profile.
+- `DUPLICATE` — The user already has the skill recorded at the same proficiency level.
+- `REVIEW_REQUIRED` — The submitted proficiency conflicts with the existing profile entry.
+- `ADDED` — The skill has been successfully added following confirmation.
+
+Kept `SkillSubmissionStatus` separate from `SkillCheckStatus`. The latter represents the result of comparing a proposed skill against the user's profile, while the former represents the outcome of the broader submission workflow.
+
+**2. Message Generation**
+
+Implemented `generate_new_skill_message()` in `message_generation_service.py`.
+
+The function generates a confirmation message when a recognized skill is not currently present in the user's profile.
+
+Added input validation to ensure the skill name is a non-empty string.
+
+Created and successfully ran four tests covering:
+- Valid skill-name input.
+- Empty string input.
+- Whitespace-only input.
+- Non-string input.
+
+**3. Skill Submission Orchestration**
+
+Implemented `handle_skill_submission()` in `skill_submission_service.py`.
+
+The service coordinates existing registry, profile-management, review, and message-generation functions.
+
+The workflow currently handles four classification outcomes:
+
+| Outcome | Service behavior |
+|---|---|
+| Skill not found | Returns `NOT_FOUND` and a spelling-check message. |
+| New skill | Returns `CONFIRMATION_REQUIRED` and asks whether the user wants to add it. |
+| Duplicate | Returns `DUPLICATE` and identifies the existing proficiency level. |
+| Proficiency conflict | Creates a `SkillReview` and returns `REVIEW_REQUIRED`. |
+
+The service returns a consistent response dictionary containing:
+
+- `status`
+- `skill`
+- `user_skill`
+- `review`
+- `message`
+
+The service does not automatically modify the user's profile when a skill is submitted. New skills require confirmation, while conflicting proficiency claims require review.
+
+An unexpected classification status raises a `RuntimeError` rather than silently producing an invalid response.
+
+### Testing Progress
+
+Created `tests/test_skill_submission_service.py` and began testing the orchestration service.
+
+**Completed:**
+- `test_handle_skill_submission_not_found()` — Passed.
+
+This test uses pytest's `monkeypatch` fixture to temporarily replace `find_skill_by_name()` with a controlled function returning `None`.
+
+This isolates the submission service from the actual skill catalog and allows the test to verify the `NOT_FOUND` response independently.
+
+The implementation also introduced the use of dependency mocking through `monkeypatch`, providing practical experience in isolating service dependencies during unit testing.
+
+**Next test in progress:**
+- `test_handle_skill_submission_new_skill()`
+
+This test will verify that a recognized skill not present in the user's profile returns `CONFIRMATION_REQUIRED` without automatically adding the skill to `profile.skills`.
+
+### Engineering Decisions Reinforced
+
+- Canonical skill identification remains separate from user proficiency information.
+- Duplicate skills are not silently added.
+- Conflicting proficiency claims require review rather than automatic overwriting.
+- New skills require explicit user confirmation before being added to the profile.
+- Profile-management logic and message-generation logic remain separate responsibilities.
+- The skill-submission service acts as an orchestration layer rather than duplicating the logic of the underlying services.
+
+### Next Steps
+
+1. Complete the new-skill confirmation test.
+2. Test the duplicate-skill submission path.
+3. Test the proficiency-conflict and review-required path.
+4. Test the unexpected classification-status fallback.
+5. Verify that submission handling does not modify the profile before confirmation or review resolution.
+6. Run the complete test suite after the individual workflow tests are complete.
