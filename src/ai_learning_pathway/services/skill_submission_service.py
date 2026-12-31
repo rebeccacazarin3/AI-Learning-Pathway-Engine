@@ -20,7 +20,7 @@ def handle_skill_submission(submitted_skill: str, proficiency: ProficiencyLevel,
             "message": f"We could not find {submitted_skill} in the catalog. Please check the spelling of {submitted_skill}."
         }
     
-    user_skill = generate_user_skill(skill["skill_id"], proficiency, source)
+    user_skill = generate_user_skill(skill, proficiency, source)
     skill_check_result = classify_skill_submission(profile, user_skill)
 
     if skill_check_result.status == SkillCheckStatus.NEW:
