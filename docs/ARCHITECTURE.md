@@ -316,6 +316,26 @@ Current responsibilities include:
 
 This service helps prevent duplicate records and ensures that conflicting proficiency submissions are reviewed rather than silently overwriting existing information.
 
+**Skill Submission Service — `skill_submission_service.py`**
+Responsible for coordinating the skill-submission workflow by connecting canonical skill identification, user profile classification, review creation, and message generation.
+
+The service acts as an orchestration layer. It delegates individual responsibilities to the existing registry, user profile, and message-generation services rather than duplicating their internal logic.
+
+Current responsibilities include:
+- Looking up submitted skill names in the canonical skill registry.
+- Generating a validated `UserSkill` record for recognized skills.
+- Classifying the proposed skill against the user's existing profile.
+- Returning a confirmation request when a recognized skill is not yet present in the profile.
+- Identifying duplicate submissions and returning the existing profile information.
+- Creating a `SkillReview` when a submitted proficiency conflicts with an existing profile entry.
+- Generating appropriate messages for the different submission outcomes.
+- Raising an exception when an unexpected classification status is encountered.
+
+The service returns a structured response containing the submission status, relevant skill information, any associated review, and a user-facing message.
+Submitting a skill does not automatically modify the user's profile. New skills require explicit user confirmation, while conflicting proficiency submissions require review before the existing profile information can be changed.
+
+This separation keeps workflow coordination distinct from canonical skill lookup, profile management, and message generation.
+
 ## 4.5 API and Presentation Layer
 **Status: Planned — Not yet implemented**
 The API and presentation layers will provide the interface through which users and external applications interact with the engine.
