@@ -718,3 +718,103 @@ This test will verify that a recognized skill not present in the user's profile 
 4. Test the unexpected classification-status fallback.
 5. Verify that submission handling does not modify the profile before confirmation or review resolution.
 6. Run the complete test suite after the individual workflow tests are complete.
+
+
+
+## Phase 4 — User Skill Modeling: Skill Submission Orchestration Continuation
+**Date:** December 31, 2026  
+**Status:** Complete — Implementation and full test suite verified.
+
+### Overview
+Completed the skill-submission orchestration workflow in `skill_submission_service.py`.
+
+Implemented `handle_skill_submission()` to coordinate canonical skill lookup, user profile classification, conflict review creation, and message generation.
+
+The service establishes a controlled workflow for handling user-submitted skills while preserving profile data integrity.
+
+### Development Completed
+**1. Skill Submission Status Model**
+
+Created `SkillSubmissionStatus` to represent the overall outcome of a skill-submission request.
+
+Defined the following statuses:
+- `NOT_FOUND` — The submitted skill could not be found in the canonical registry.
+- `CONFIRMATION_REQUIRED` — The skill exists in the registry but is not currently in the user's profile.
+- `DUPLICATE` — The user already has the skill recorded at the same proficiency level.
+- `REVIEW_REQUIRED` — The submitted proficiency conflicts with the existing profile entry.
+- `ADDED` — The skill has been successfully added following confirmation.
+
+Kept `SkillSubmissionStatus` separate from `SkillCheckStatus`, preserving the distinction between profile classification and the overall submission workflow.
+
+**2. Message Generation**
+Implemented `generate_new_skill_message()` in `message_generation_service.py`.
+
+Added input validation to ensure the skill name is a non-empty string.
+
+Created four tests covering valid input, empty strings, whitespace-only strings, and non-string input.
+
+**3. Skill Submission Orchestration**
+Implemented `handle_skill_submission()` in `skill_submission_service.py`.
+
+The service coordinates the existing registry, profile-management, review, and message-generation functions.
+
+The workflow handles four expected submission outcomes:
+
+| Outcome | Service behavior |
+|---|---|
+| Skill not found | Returns `NOT_FOUND` with a spelling-check message. |
+| New skill | Returns `CONFIRMATION_REQUIRED` and requests user confirmation. |
+| Duplicate | Returns `DUPLICATE` and identifies the existing proficiency level. |
+| Proficiency conflict | Creates a `SkillReview` and returns `REVIEW_REQUIRED`. |
+
+The service returns a consistent response dictionary containing:
+- `status`
+- `skill`
+- `user_skill`
+- `review`
+- `message`
+
+An unexpected classification status raises a `RuntimeError`.
+
+### Testing and Validation
+Created `tests/test_skill_submission_service.py`.
+
+Implemented tests covering:
+- Skill not found in the canonical registry.
+- New skill requiring user confirmation.
+- Duplicate skill submission.
+- Proficiency conflict requiring review.
+- Unexpected classification status.
+
+Used pytest's `monkeypatch` fixture to isolate the orchestration service from its dependencies by temporarily replacing imported functions with controlled test implementations.
+
+Verified that:
+- New skill submissions do not automatically modify the user's profile.
+- Duplicate submissions do not create additional profile entries.
+- Conflicting proficiency submissions preserve the existing proficiency until review.
+- The unexpected classification fallback raises the expected exception.
+
+**Full Test Suite:** Executed `pytest -v`.
+
+**Result: All tests passed.**
+
+### Engineering Decisions
+- Kept canonical skill identity separate from user-specific proficiency information.
+- Kept `SkillSubmissionStatus` separate from `SkillCheckStatus`.
+- Maintained explicit user confirmation before adding new skills to a profile.
+- Required review for conflicting proficiency submissions rather than silently overwriting existing information.
+- Kept orchestration logic separate from the responsibilities of the underlying services.
+- Used `RuntimeError` for unexpected internal classification outcomes rather than introducing an additional user-facing submission status.
+
+### Key Concepts Learned
+- **Orchestration services:** Coordinating multiple services without duplicating their responsibilities.
+- **Dependency mocking:** Using pytest's `monkeypatch` fixture to replace dependencies during testing.
+- **Test isolation:** Controlling external dependencies to test a component's behavior independently.
+- **Exception testing:** Using `pytest.raises()` to verify expected failure behavior.
+- **Data integrity:** Testing that profile information remains unchanged when confirmation or conflict resolution is required.
+- **Separation of concerns:** Maintaining distinct responsibilities for registry lookup, profile management, message generation, and workflow coordination.
+
+### Outcome
+The skill-submission orchestration service is implemented and its expected workflow outcomes are covered by automated tests.
+The full project test suite passes, confirming that the new implementation integrates with the existing functionality without introducing test failures.
+
